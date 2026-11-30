@@ -2,19 +2,38 @@ from kafka_consumer import Consumer
 from constants import BIKES_STATION_STATUS_TOPIC, BIKES_STATIONS_INFORMATION_TOPIC
 
 
+from kafka_consumer import Consumer
+from constants import (
+    BIKES_STATION_STATUS_TOPIC,
+    BIKES_STATIONS_INFORMATION_TOPIC,
+)
+
+
 class Consume:
     def __init__(self):
         self.consumer_group = Consumer("citi_bike_stations")
 
     def consume(self):
-        while True:
-            self.consumer_group.subscribe_consumer([BIKES_STATION_STATUS_TOPIC,BIKES_STATIONS_INFORMATION_TOPIC])
+        self.consumer_group.subscribe_consumer([
+            BIKES_STATION_STATUS_TOPIC,
+            BIKES_STATIONS_INFORMATION_TOPIC,
+        ])
 
+        try:
             for message in self.consumer_group.consumer:
-                print(message.topic, message.partition, message.offset, message.value)
-                self.consumer_group.rebalance_listener.add_offset(message.topic, message.partition, message.offset)
+                print(
+                    message.topic,
+                    message.partition,
+                    message.offset,
+                    message.value,
+                )
 
-            self.consumer_group.consumer.commit(self.consumer_group.rebalance_listener.get_current_offset)
+                # Message process hone ke baad position save karo
+                self.consumer_group.consumer.commit()
+        finally:
+            self.consumer_group.consumer.close()
 
-consumer_instance = Consume()
-consumer_instance.consume()
+
+if __name__ == "__main__":
+    consumer_instance = Consume()
+    consumer_instance.consume()
